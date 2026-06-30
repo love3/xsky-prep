@@ -1,0 +1,5 @@
+# Chaos / reliability test framework.
+# Light mode uses only the Python stdlib + the shared toolkit (pip install -e ../common).
+pytest>=8.0
+# docker mode (real 3-node etcd) -- optional:
+#   python-etcd3>=0.12   # or use etcd HTTP v3 gateway via 'requests'

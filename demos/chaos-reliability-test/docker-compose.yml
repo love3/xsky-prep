@@ -1,0 +1,38 @@
+# Full "docker" mode: a real 3-node etcd cluster (Raft) to test against.
+#   docker compose up -d
+# Then exercise leader failover / partition with real faults, e.g.:
+#   docker pause chaos-etcd2     # simulate a node freeze
+#   docker network disconnect ...  # simulate a partition
+# (The light-mode simulated cluster + linearizability checker is the primary demo;
+#  this gives a real Raft system to validate the same scenarios against.)
+services:
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.13
+    container_name: chaos-etcd1
+    command: >
+      etcd --name etcd1 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd1:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd1:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token chaos
+    ports: ["2379:2379"]
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.13
+    container_name: chaos-etcd2
+    command: >
+      etcd --name etcd2 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd2:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd2:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token chaos
+    ports: ["2380:2379"]
+  etcd3:
+    image: quay.io/coreos/etcd:v3.5.13
+    container_name: chaos-etcd3
+    command: >
+      etcd --name etcd3 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://etcd3:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://etcd3:2380
+      --initial-cluster etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      --initial-cluster-state new --initial-cluster-token chaos
+    ports: ["2381:2379"]

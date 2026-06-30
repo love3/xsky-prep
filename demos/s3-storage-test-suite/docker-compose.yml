@@ -1,0 +1,21 @@
+# Full "docker" mode: real MinIO (S3 + erasure coding). Maps to XSKY XEOS object storage.
+#   docker compose up -d
+#   S3T_MODE=docker pytest -q
+#   S3T_MODE=docker python bench/run_bench.py --ops 5000 --concurrency 32
+services:
+  minio:
+    image: minio/minio:RELEASE.2024-06-13T22-53-53Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["minio-data:/data"]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  minio-data:

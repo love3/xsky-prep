@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Demo artifacts (regenerated)
+_reports/
+_l3/
+_sources/
+
+# Env / secrets
+.env
+*.local
+
+# OS
+.DS_Store

@@ -1,0 +1,9 @@
+# Full "docker" mode: L2 (DRAM tier) on real Redis -> measures real RTT latency.
+#   docker compose up -d
+#   KVC_MODE=docker python run_sim.py
+# Redis is the L2 analogue; L3 stays on local files (NVMe pool / MeshFusion analogue).
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    ports: ["6379:6379"]

@@ -1,0 +1,4 @@
+# KVCache workload simulator & benchmark.
+pytest>=8.0
+redis>=5.0          # docker mode: L2 (DRAM tier) on real Redis
+# shared toolkit:  pip install -e ../common
